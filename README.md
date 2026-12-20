@@ -7,15 +7,9 @@ credentials of the socket and checks the grants of the caller.
 - Peer identification: peer credentials, then the Docker container and its compose project.
 - Grants loader, audit log, process protection.
 
-The design is in [ADR-20261209-credential_store_and_split](https://github.com/npstash/maya-auth/blob/main/adr/ADR-20261209-credential_store_and_split.md).
+## Install
 
-## Install and test
-
-```sh
-./run.sh test        # makes .venv/, installs the dependencies, runs pytest, mypy and the lint
-```
-
-The tests write only into `.local_assets/`. The wheel is `peercred-rpc`. The package is `peercred_rpc`.
+The wheel is `peercred-rpc`. The package is `peercred_rpc`.
 
 ## Public API
 
@@ -277,3 +271,11 @@ Other behaviour:
 - One caller container cannot take all connections: see `caller_connections_max`.
 - `protect_process()` stops core dumps and keeps the memory out of swap. Call it before a secret is in memory.
   It needs a sufficient memory lock limit, e.g. `LimitMEMLOCK=` of the systemd unit.
+
+## Tests
+
+```sh
+./run.sh test        # makes .venv/, installs the dependencies, runs pytest, mypy and the lint
+```
+
+The tests write only into `.local_assets/`.
