@@ -5,10 +5,10 @@ import socket
 from abc import ABC, abstractmethod
 from collections.abc import Sequence, Set
 
-from peercred_rpc._docker import DockerEngine, DockerState
-from peercred_rpc._peer import PeerIdentification, PeerSource
-from peercred_rpc.errors import NotGranted
-from peercred_rpc.values import Caller, ContainerMount
+from maya_peercred_rpc._docker import DockerEngine, DockerState
+from maya_peercred_rpc._peer import PeerIdentification, PeerSource
+from maya_peercred_rpc.errors import NotGranted
+from maya_peercred_rpc.values import Caller, ContainerMount
 
 
 class Host(ABC):

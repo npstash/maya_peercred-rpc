@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from peercred_rpc.values import ContainerMount
+from maya_peercred_rpc.values import ContainerMount
 
 JsonObject = dict[str, object]
 STREAM_TIMEOUT_S = 86400      # s: the read timeout of the events stream

@@ -7,12 +7,14 @@ import threading
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 
-from peercred_rpc import AuditSink, Caller, NotGranted
-from peercred_rpc._docker import DockerEngine, EventStream, JsonObject
-from peercred_rpc._peer import COMPOSE_FOLDER_LABEL, COMPOSE_PROJECT_LABEL, COMPOSE_SERVICE_LABEL, PeerCredentials, PeerSource
+from maya_peercred_rpc import AuditSink, Caller, ImageTrust, NotGranted
+from maya_peercred_rpc._docker import DockerEngine, EventStream, JsonObject
+from maya_peercred_rpc._peer import COMPOSE_FOLDER_LABEL, COMPOSE_PROJECT_LABEL, COMPOSE_SERVICE_LABEL, PeerCredentials, PeerSource
 
 CALLER_ID = "c" * 64
 OTHER_ID = "d" * 64
+DATA = Path(__file__).resolve().parent / "data"
+TRUST = ImageTrust(frozenset({"example"}), str(DATA / "trusted_root.json"))
 
 
 class FakeEventStream(EventStream):

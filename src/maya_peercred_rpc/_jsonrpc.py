@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import ClassVar
 
-from peercred_rpc.errors import RpcError
+from maya_peercred_rpc.errors import RpcError
 
 RequestId = str | int | None
 MEMBERS = frozenset({"jsonrpc", "method", "params", "id"})

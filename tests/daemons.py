@@ -13,14 +13,15 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from fakes import AuditLines, FakeDockerEngine, FakePeerSource
-from peercred_rpc import (NO_RESPONSE, CallContext, Caller, ClientClosed, ContainerMount, Failed, GrantEntry,
+from fakes import TRUST, AuditLines, FakeDockerEngine, FakePeerSource
+from maya_peercred_rpc import (NO_RESPONSE, CallContext, Caller, ClientClosed, ContainerMount, Failed, GrantEntry,
                           GrantForm, GrantsLocation, InvalidGrant, JsonValue, Limits, Method, NoResponse, NotGranted,
                           Params, PathKind, RequestMethod, RpcServer, ServerBuilder, ServerConfig, Stream,
                           StreamMethod)
-from peercred_rpc._host import DockerHost
-from peercred_rpc._server import bound_listener
-from peercred_rpc.builder import assemble
+from maya_peercred_rpc._host import DockerHost
+from maya_peercred_rpc._server import bound_listener
+from maya_peercred_rpc._signature import AnyImage
+from maya_peercred_rpc.builder import assemble
 
 NAME = "testd"
 SOCKET = "testd.sock"
@@ -147,7 +148,7 @@ class Daemon:
 
 
 def config(deploy_root: Path, audit: AuditLines, limits: Limits | None = None) -> ServerConfig:
-    return ServerConfig(NAME, GrantsLocation(str(deploy_root)), socket_path=SOCKET, limits=limits or Limits(),
+    return ServerConfig(NAME, GrantsLocation(str(deploy_root)), TRUST, socket_path=SOCKET, limits=limits or Limits(),
                         audit=audit, refused_labels=frozenset({"example.created-by"}))
 
 
@@ -177,7 +178,7 @@ def docker_daemon(tmp_path: Path, engine: FakeDockerEngine, peer: FakePeerSource
     cfg = config(tmp_path, audit)
     methods: dict[str, Method] = {"echo": Echo(), "count": Count(), "watch": watch, "folder.check": CheckFolder()}
     host = DockerHost(peer or FakePeerSource(), engine, cfg.refused_labels, 0.1)
-    running = Daemon(assemble(cfg, methods, host, bound_listener(SOCKET)), audit, watch)
+    running = Daemon(assemble(cfg, methods, host, bound_listener(SOCKET), AnyImage()), audit, watch)
     try:
         yield running
     finally:

@@ -9,9 +9,9 @@ from typing import cast
 import pytest
 
 from fakes import CALLER_ID, FakeDockerEngine, FakePeerSource, compose_labels, docker_cgroup
-from peercred_rpc import Caller, NotGranted
-from peercred_rpc._docker import DockerState
-from peercred_rpc._peer import LinuxPeerSource, PeerIdentification, container_id_of
+from maya_peercred_rpc import Caller, NotGranted
+from maya_peercred_rpc._docker import DockerState
+from maya_peercred_rpc._peer import LinuxPeerSource, PeerIdentification, container_id_of
 
 FOLDER = "/srv/deploy/svc"
 REFUSED_LABEL = "example.created-by"

@@ -8,17 +8,17 @@ import threading
 from base64 import b64encode
 from collections.abc import Mapping
 
-from peercred_rpc import _jsonrpc as rpc
-from peercred_rpc._audit import ALLOWED, FAILED, REFUSED, AuditLog
-from peercred_rpc._connection import Connection, LineReader
-from peercred_rpc._grants import GrantsLoader
-from peercred_rpc._host import Host
-from peercred_rpc.config import Limits
-from peercred_rpc.errors import ClientClosed, Failed, InvalidParams, NotGranted, RpcError
-from peercred_rpc.interfaces import CallContext, RpcServer, Stream
-from peercred_rpc.methods import NO_RESPONSE, Method, Params, StreamMethod
-from peercred_rpc.paths import PathGuard
-from peercred_rpc.values import Caller, Grants, JsonValue
+from maya_peercred_rpc import _jsonrpc as rpc
+from maya_peercred_rpc._audit import ALLOWED, FAILED, REFUSED, AuditLog
+from maya_peercred_rpc._connection import Connection, LineReader
+from maya_peercred_rpc._grants import GrantsLoader
+from maya_peercred_rpc._host import Host
+from maya_peercred_rpc.config import Limits
+from maya_peercred_rpc.errors import ClientClosed, Failed, InvalidParams, NotGranted, RpcError
+from maya_peercred_rpc.interfaces import CallContext, RpcServer, Stream
+from maya_peercred_rpc.methods import NO_RESPONSE, Method, Params, StreamMethod
+from maya_peercred_rpc.paths import PathGuard
+from maya_peercred_rpc.values import Caller, Grants, JsonValue
 
 SD_LISTEN_FDS_START = 3
 CLOSED_REASON = "the caller closed the connection"

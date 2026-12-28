@@ -9,10 +9,10 @@ import pytest
 
 from daemons import NAME, call, daemon
 from fakes import OTHER_ID, FakeDockerEngine, caller, write_grants
-from peercred_rpc import (ContainerMount, HostPathGuard, NotGranted, PathFacts, PathKind, docker_path_guard,
+from maya_peercred_rpc import (ContainerMount, HostPathGuard, NotGranted, PathFacts, PathKind, docker_path_guard,
                           is_clean_absolute)
-from peercred_rpc import paths as paths_module
-from peercred_rpc._docker import DockerState, mounts_of
+from maya_peercred_rpc import paths as paths_module
+from maya_peercred_rpc._docker import DockerState, mounts_of
 
 
 def guard(*mounts: ContainerMount) -> HostPathGuard:

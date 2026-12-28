@@ -8,8 +8,9 @@ from pathlib import Path
 
 import pytest
 
-import peercred_rpc
-from peercred_rpc import (CallContext, GrantsLocation, InvalidParams, JsonValue, Limits, Params, RequestMethod,
+import maya_peercred_rpc
+from fakes import TRUST
+from maya_peercred_rpc import (CallContext, GrantsLocation, InvalidParams, JsonValue, Limits, Params, RequestMethod,
                           ServerBuilder, ServerConfig)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,10 +52,10 @@ def test_params_reader_refuses(read: object) -> None:
 
 def test_config_checks() -> None:
     with pytest.raises(ValueError):
-        ServerConfig("bad name", GrantsLocation("/srv"))
+        ServerConfig("bad name", GrantsLocation("/srv"), TRUST)
     with pytest.raises(ValueError):
         Limits(connections_max=0)
-    config = ServerConfig("daemon", GrantsLocation("/srv"), socket_path="x.sock")
+    config = ServerConfig("daemon", GrantsLocation("/srv"), TRUST, socket_path="x.sock")
     builder = ServerBuilder(config)
     with pytest.raises(ValueError):
         builder.build()                                     # no methods
@@ -66,9 +67,9 @@ def test_config_checks() -> None:
 
 
 def test_public_names_hide_the_internals() -> None:
-    for name in peercred_rpc.__all__:
-        assert hasattr(peercred_rpc, name)
-    assert not any(name.startswith("_") or "Docker" in name or "Peer" in name for name in peercred_rpc.__all__)
+    for name in maya_peercred_rpc.__all__:
+        assert hasattr(maya_peercred_rpc, name)
+    assert not any(name.startswith("_") or "Docker" in name or "Peer" in name for name in maya_peercred_rpc.__all__)
 
 
 def test_no_explicit_any() -> None:
@@ -86,7 +87,7 @@ def test_protect_process() -> None:
     """In a child process: the process is not dumpable after the call. mlockall can fail with a low limit."""
     code = (
         "import ctypes\n"
-        "from peercred_rpc import ProtectionError, protect_process\n"
+        "from maya_peercred_rpc import ProtectionError, protect_process\n"
         "try:\n"
         "    protect_process()\n"
         "    print('locked')\n"

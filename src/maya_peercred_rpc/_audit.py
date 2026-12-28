@@ -11,8 +11,8 @@ import threading
 from collections.abc import Mapping
 from datetime import datetime, timezone
 
-from peercred_rpc.interfaces import AuditSink
-from peercred_rpc.values import Caller
+from maya_peercred_rpc.interfaces import AuditSink
+from maya_peercred_rpc.values import Caller
 
 ALLOWED = "allowed"
 REFUSED = "refused"
