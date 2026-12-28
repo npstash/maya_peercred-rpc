@@ -14,10 +14,10 @@ from abc import ABC, abstractmethod
 from collections.abc import Set
 from dataclasses import dataclass
 
-from peercred_rpc._docker import ContainerInfo, DockerEngine, DockerState, EngineError, JsonObject
-from peercred_rpc.errors import NotGranted
-from peercred_rpc.paths import is_clean_absolute
-from peercred_rpc.values import Caller
+from maya_peercred_rpc._docker import ContainerInfo, DockerEngine, DockerState, EngineError, JsonObject
+from maya_peercred_rpc.errors import NotGranted
+from maya_peercred_rpc.paths import is_clean_absolute
+from maya_peercred_rpc.values import Caller
 
 SO_PEERPIDFD = getattr(socket, "SO_PEERPIDFD", 77)   # Linux 6.5 and later
 DOCKER_SCOPE = re.compile(r"0::/system\.slice/docker-([0-9a-f]{64})\.scope")

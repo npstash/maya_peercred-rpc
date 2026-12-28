@@ -1,7 +1,7 @@
-# peercred-rpc
+# maya-peercred-rpc
 
 A server library for JSON-RPC 2.0 over a Unix socket. The server identifies each caller from the peer
-credentials of the socket and checks the grants of the caller.
+credentials of the socket. It checks the signature of the image of the caller and the grants of the caller.
 
 - Socket server: one JSON object on each line.
 - Peer identification: peer credentials, then the Docker container and its compose project.
@@ -9,17 +9,18 @@ credentials of the socket and checks the grants of the caller.
 
 ## Install
 
-The wheel is `peercred-rpc`. The package is `peercred_rpc`.
+The wheel is `maya-peercred-rpc`. The package is `maya_peercred_rpc`.
 
 ## Public API
 
-Import each name from `peercred_rpc`. The other modules are internal.
+Import each name from `maya_peercred_rpc`. The other modules are internal.
 
 | Name | Role |
 | --- | --- |
 | `ServerConfig`, `GrantsLocation`, `Limits` | The configuration of the server. |
 | `rpc_server(config, methods)` | The preset: the server of a daemon in production. |
 | `ServerBuilder` | Makes a server. `with_test_caller()` replaces the peer identification in the tests of a daemon. |
+| `ImageTrust` | The signed images that the server accepts. See [Image signature](#image-signature). |
 | `RpcServer` | `serve_forever()` and `shutdown()`. |
 | `RequestMethod[P]` | A method with one response. |
 | `StreamMethod[P]` | A method that sends notifications, then a response or no response. |
@@ -45,7 +46,7 @@ A daemon with one request method and one stream method:
 ```python
 from dataclasses import dataclass
 
-from peercred_rpc import (NO_RESPONSE, CallContext, ClientClosed, GrantEntry, GrantForm, GrantsLocation,
+from maya_peercred_rpc import (NO_RESPONSE, CallContext, ClientClosed, GrantEntry, GrantForm, GrantsLocation, ImageTrust,
                           InvalidGrant, JsonValue, NoResponse, NotGranted, Params, RequestMethod, ServerConfig,
                           Stream, StreamMethod, protect_process, rpc_server)
 
@@ -90,13 +91,15 @@ class FollowLog(StreamMethod[None]):
 
 
 protect_process()
-config = ServerConfig("exampled", GrantsLocation("/srv/deploy"))
+trust = ImageTrust(frozenset({"example-account"}), "/opt/exampled/trusted_root.json")
+config = ServerConfig("exampled", GrantsLocation("/srv/deploy"), trust)
 rpc_server(config, {"notes.get": GetNote(), "log.follow": FollowLog()}).serve_forever()
 ```
 
 The grants file `exampled-grants.yaml` in the compose working directory of a caller, e.g. `/srv/deploy/app`:
 
 ```yaml
+image.repository: example-account/app
 notes.get:
   - {book: example-book}
 log.follow: {}
@@ -111,14 +114,41 @@ Give the containers of the test host with `mounts`. A test can then make sure th
 writable mount. A path check with `fresh=True` uses the same mounts.
 
 ```python
-server = (ServerBuilder(ServerConfig("exampled", GrantsLocation(str(tmp_path)), socket_path="exampled.sock"))
+server = (ServerBuilder(ServerConfig("exampled", GrantsLocation(str(tmp_path)), trust,
+                                     socket_path="exampled.sock"))
           .method("notes.get", GetNote())
           .with_test_caller(Caller("c" * 64, "sha256:1", str(tmp_path / "svc"), "svc", "proj", 1000, 1000),
                             mounts=[ContainerMount("d" * 64, str(tmp_path / "svc"), writable=True)])
           .build())
 ```
 
-The caller `None` refuses each connection.
+The caller `None` refuses each connection. The image of the test caller needs no signature.
+
+## Image signature
+
+A GitHub Actions workflow signs the image of each caller with an artifact attestation. The server refuses a caller
+in these cases:
+
+- the grants files do not name the repository with the key `image.repository`, e.g. `example-account/app`;
+- the owner of the repository is not in `ImageTrust.accounts`;
+- the grants folder has no file `image-signature.json`: the Sigstore bundle of the attestation;
+- the signer is not the workflow `ImageTrust.workflow` of the repository, started for a tag;
+- the signature is not for the image `<registry>/<repository>` with the digest of the container image.
+
+The server checks the owner and the mode of `image-signature.json` as for a grants file. The check uses no network.
+The file `ImageTrust.root_keys` holds the Sigstore root keys. The daemon supplies this file.
+
+`ImageTrust`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `accounts` | required | The GitHub accounts that can own the repository. |
+| `root_keys` | required | The absolute path of the file `trusted_root.json`. |
+| `workflow` | `.github/workflows/release-image.yml` | The path of the workflow that signs the image. |
+| `registry` | `ghcr.io` | The registry in the name of the image. |
+
+The image ID of the container must be the digest of the image in the registry. The containerd image store of Docker
+gives this ID.
 
 ## Path guard
 
@@ -182,6 +212,7 @@ detects the replaced folder only at the time of the check.
 | --- | --- | --- |
 | `name` | required | The daemon name in the audit lines and in the names of the grants files. |
 | `grants` | required | A `GrantsLocation`. |
+| `image_trust` | required | An `ImageTrust`. |
 | `socket_path` | `None` | `None` takes the socket of systemd socket activation (`LISTEN_FDS=1`). A path binds a new socket. |
 | `limits` | `Limits()` | The limits. |
 | `refused_labels` | empty | The server refuses a caller container with one of these labels. |

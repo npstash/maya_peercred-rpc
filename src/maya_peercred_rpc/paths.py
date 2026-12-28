@@ -11,8 +11,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
 
-from peercred_rpc.errors import NotGranted
-from peercred_rpc.values import ContainerMount
+from maya_peercred_rpc.errors import NotGranted
+from maya_peercred_rpc.values import ContainerMount
 
 MountSource = Callable[[], Sequence[ContainerMount]]
 
@@ -192,7 +192,7 @@ def docker_path_guard(docker_url: str = "unix:///run/docker.sock", timeout_s: in
 
     This guard has no cache: each check is fresh.
     """
-    from peercred_rpc._docker import DockerEngine, SdkDockerEngine, mounts_of
+    from maya_peercred_rpc._docker import DockerEngine, SdkDockerEngine, mounts_of
     engines: list[DockerEngine] = []
 
     def mounts() -> list[ContainerMount]:

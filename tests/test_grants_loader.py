@@ -7,11 +7,12 @@ from pathlib import Path
 import pytest
 
 from fakes import OTHER_ID, FakeDockerEngine, caller, write_grants
-from peercred_rpc import GrantEntry, GrantForm, GrantsLocation, HostPathGuard, InvalidGrant, NotGranted
-from peercred_rpc import paths as paths_module
-from peercred_rpc._docker import DockerState
-from peercred_rpc._grants import GrantsLoader, grants_folder
-from peercred_rpc.methods import Invocation, Method, Params
+from maya_peercred_rpc import GrantEntry, GrantForm, GrantsLocation, HostPathGuard, InvalidGrant, NotGranted
+from maya_peercred_rpc import paths as paths_module
+from maya_peercred_rpc._docker import DockerState
+from maya_peercred_rpc._grants import GrantsLoader, grants_folder
+from maya_peercred_rpc._signature import AnyImage
+from maya_peercred_rpc.methods import Invocation, Method, Params
 
 NAME = "opsd"
 BASE = """\
@@ -56,7 +57,7 @@ METHODS: dict[str, Method] = {
 
 def loader(engine: FakeDockerEngine, root: Path, folder: str = "{deploy_folder}") -> GrantsLoader:
     return GrantsLoader(NAME, GrantsLocation(str(root), folder), METHODS, HostPathGuard(DockerState(engine).mounts),
-                        1048576)
+                        1048576, AnyImage())
 
 
 def test_base_and_override_are_merged(tmp_path: Path) -> None:
@@ -97,7 +98,7 @@ def test_invalid_file_is_refused(tmp_path: Path, text: str) -> None:
 def test_large_file_is_refused(tmp_path: Path) -> None:
     folder = tmp_path / "deploy"
     write_grants(folder, NAME, BASE)
-    small = GrantsLoader(NAME, GrantsLocation(str(tmp_path)), METHODS, HostPathGuard(lambda: []), 10)
+    small = GrantsLoader(NAME, GrantsLocation(str(tmp_path)), METHODS, HostPathGuard(lambda: []), 10, AnyImage())
     with pytest.raises(NotGranted, match="too large"):
         small.load(caller(str(folder)))
 

@@ -11,8 +11,8 @@ import pytest
 
 from daemons import NAME, call, daemon, docker_daemon
 from fakes import CALLER_ID, FakeDockerEngine, FakePeerSource, caller, compose_labels, write_grants
-from peercred_rpc import Limits
-from peercred_rpc._connection import LineReader
+from maya_peercred_rpc import Limits
+from maya_peercred_rpc._connection import LineReader
 
 ECHO = {"jsonrpc": "2.0", "id": 1, "method": "echo", "params": {"text": "hello"}}
 REQUEST_SIZE_MAX = Limits().request_size_max

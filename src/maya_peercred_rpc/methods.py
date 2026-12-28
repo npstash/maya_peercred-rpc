@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Generic, TypeVar, final
 
-from peercred_rpc.errors import InvalidParams
-from peercred_rpc.interfaces import CallContext, Stream
-from peercred_rpc.values import GrantEntry, JsonValue
+from maya_peercred_rpc.errors import InvalidParams
+from maya_peercred_rpc.interfaces import CallContext, Stream
+from maya_peercred_rpc.values import GrantEntry, JsonValue
 
 P = TypeVar("P")
 

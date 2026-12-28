@@ -4,17 +4,18 @@ from __future__ import annotations
 import socket
 from collections.abc import Mapping, Sequence
 
-from peercred_rpc._audit import AuditLog, StdoutAudit
-from peercred_rpc._docker import SdkDockerEngine
-from peercred_rpc._grants import GrantsLoader
-from peercred_rpc._host import DockerHost, FixedHost, Host
-from peercred_rpc._peer import LinuxPeerSource
-from peercred_rpc._server import SocketServer, bound_listener, systemd_listener
-from peercred_rpc.config import ServerConfig
-from peercred_rpc.interfaces import RpcServer
-from peercred_rpc.methods import Method
-from peercred_rpc.paths import HostPathGuard
-from peercred_rpc.values import Caller, ContainerMount
+from maya_peercred_rpc._audit import AuditLog, StdoutAudit
+from maya_peercred_rpc._docker import SdkDockerEngine
+from maya_peercred_rpc._grants import GrantsLoader
+from maya_peercred_rpc._host import DockerHost, FixedHost, Host
+from maya_peercred_rpc._peer import LinuxPeerSource
+from maya_peercred_rpc._server import SocketServer, bound_listener, systemd_listener
+from maya_peercred_rpc._signature import AnyImage, ImageCheck, SignedImage
+from maya_peercred_rpc.config import ServerConfig
+from maya_peercred_rpc.interfaces import RpcServer
+from maya_peercred_rpc.methods import Method
+from maya_peercred_rpc.paths import HostPathGuard
+from maya_peercred_rpc.values import Caller, ContainerMount
 
 RESERVED_PREFIX = "rpc."
 
@@ -50,7 +51,7 @@ class ServerBuilder:
         """For tests: each connection has the caller `caller`, and the containers of the host have `mounts`.
 
         The caller None refuses each connection. The grants files and the paths are checked as usual. A path check
-        with `fresh` uses the same `mounts`.
+        with `fresh` uses the same `mounts`. The image of the test caller needs no signature.
         """
         self._test_host = FixedHost(caller, mounts)
         return self
@@ -63,15 +64,17 @@ class ServerBuilder:
         host = self._test_host or DockerHost(LinuxPeerSource(), SdkDockerEngine(config.docker_url,
                                                                                  config.docker_timeout_s),
                                              config.refused_labels, config.events_retry_s)
+        image: ImageCheck = AnyImage() if self._test_host is not None else SignedImage(config.image_trust)
         listener = bound_listener(config.socket_path) if config.socket_path is not None else systemd_listener()
-        return assemble(config, self._methods, host, listener)
+        return assemble(config, self._methods, host, listener, image)
 
 
-def assemble(config: ServerConfig, methods: Mapping[str, Method], host: Host, listener: socket.socket) -> RpcServer:
+def assemble(config: ServerConfig, methods: Mapping[str, Method], host: Host, listener: socket.socket,
+             image: ImageCheck) -> RpcServer:
     """The server from its parts."""
     audit = AuditLog(config.name, config.audit or StdoutAudit())
     paths = HostPathGuard(host.mounts, host.fresh_mounts)
-    loader = GrantsLoader(config.name, config.grants, methods, paths, config.limits.grants_file_size_max)
+    loader = GrantsLoader(config.name, config.grants, methods, paths, config.limits.grants_file_size_max, image)
     return SocketServer(listener, host, methods, loader, paths, audit, config.limits)
 
 

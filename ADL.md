@@ -7,3 +7,8 @@
 - 20261209-07 Nestor 25670b1cc46e Daemons check host paths through the public PathGuard; the grants loader uses the same implementation; the test caller can have container mounts
 - 20261209-08 Nestor 9c15444d3776 PathGuard checks every parent folder of a path on request: no link, no write access for other users, owner root or the expected owner
 - 20261209-09 Nestor 632a5b41b5a8 PathGuard reads the container mounts fresh from the Docker Engine on request, e.g. for the mount sources of a container before its start
+- 20261228-01 Nestor f27f36cecaba The project, its wheel and its package have the names maya_peercred-rpc, maya-peercred-rpc and maya_peercred_rpc; no old name is accepted
+- 20261228-02 Nestor f27f36cecaba A caller needs an image that the release workflow of its GitHub repository signed for a tag; the check cannot be switched off and uses no network
+- 20261228-03 Nestor f27f36cecaba The host configuration names the trusted GitHub accounts, and the grants files of a caller name its exact repository; the server keeps no list of image digests
+- 20261228-04 Opus-5.6 f27f36cecaba The key image.repository of the grants files names the repository, and the file image-signature.json of the grants folder holds the Sigstore bundle
+- 20261228-05 Opus-5.6 f27f36cecaba The daemon gives the file with the Sigstore root keys; the library does not contain it

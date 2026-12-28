@@ -5,10 +5,11 @@ import re
 import string
 from dataclasses import dataclass, field
 
-from peercred_rpc.interfaces import AuditSink
-from peercred_rpc.paths import is_clean_absolute
+from maya_peercred_rpc.interfaces import AuditSink
+from maya_peercred_rpc.paths import is_clean_absolute
 
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+ACCOUNT = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 FOLDER_FIELDS = frozenset({"deploy_root", "deploy_folder", "project", "service"})
 
 
@@ -49,10 +50,35 @@ class GrantsLocation:
 
 
 @dataclass(frozen=True)
+class ImageTrust:
+    """The images that the server accepts as the image of a caller.
+
+    A GitHub Actions workflow of a repository signs each image. The grants files of a caller name the repository with
+    the key `image.repository`. The grants folder holds the signature in the file `image-signature.json`.
+    `accounts`: the GitHub accounts that can own the repository.
+    `root_keys`: the file with the Sigstore root keys (trusted_root.json).
+    `workflow`: the path of the workflow in the repository. It must run for a tag.
+    `registry`: the name of a signed image is `<registry>/<repository>`.
+    """
+
+    accounts: frozenset[str]
+    root_keys: str
+    workflow: str = ".github/workflows/release-image.yml"
+    registry: str = "ghcr.io"
+
+    def __post_init__(self) -> None:
+        if not self.accounts or not all(ACCOUNT.fullmatch(account) for account in self.accounts):
+            raise ValueError("accounts must name one GitHub account or more")
+        if not is_clean_absolute(self.root_keys):
+            raise ValueError("root_keys must be an absolute normalized path")
+
+
+@dataclass(frozen=True)
 class ServerConfig:
     """The configuration of a server.
 
     `name` is the daemon name: in the audit lines and in the names of the grants files.
+    `image_trust`: the server refuses a caller whose image has no valid signature.
     `socket_path` None takes the socket of systemd socket activation. A path makes and binds a new socket.
     `refused_labels`: the server refuses a caller container with one of these labels.
     `audit` None writes the audit lines to stdout.
@@ -60,6 +86,7 @@ class ServerConfig:
 
     name: str
     grants: GrantsLocation
+    image_trust: ImageTrust
     socket_path: str | None = None
     limits: Limits = field(default_factory=Limits)
     refused_labels: frozenset[str] = frozenset()

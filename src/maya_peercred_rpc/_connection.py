@@ -6,7 +6,7 @@ import threading
 import time
 from collections.abc import Mapping
 
-from peercred_rpc._jsonrpc import encode
+from maya_peercred_rpc._jsonrpc import encode
 
 
 class Connection:

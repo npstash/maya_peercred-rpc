@@ -4,8 +4,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 
-from peercred_rpc.paths import PathGuard
-from peercred_rpc.values import Caller, Grants, JsonValue
+from maya_peercred_rpc.paths import PathGuard
+from maya_peercred_rpc.values import Caller, Grants, JsonValue
 
 
 class AuditSink(ABC):
